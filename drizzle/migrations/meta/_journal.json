@@ -22,6 +22,34 @@
       "when": 1793173217127,
       "tag": "0002_glorious_johnny_storm",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797503616577,
+      "tag": "0003_festival_interest",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797591051404,
+      "tag": "0004_event_full",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797708443415,
+      "tag": "0005_schedule_entries",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797709318774,
+      "tag": "0006_schedule_event_link",
+      "breakpoints": true
     }
   ]
 }

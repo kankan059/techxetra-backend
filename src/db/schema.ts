@@ -1,5 +1,9 @@
 import {
   pgTable,
+  check,
+  time,
+  boolean,
+  timestamp,
   pgEnum,
   text,
   varchar,
@@ -13,6 +17,16 @@ import {
   primaryKey,
 } from 'drizzle-orm/pg-core';
 import { relations, sql } from 'drizzle-orm';
+
+export const festivalInterest = pgTable('festival_interest', {
+  id: uuid('id').primaryKey(),
+  college: text('college').notNull(),
+  name: text('name'),
+  district: text('district'),
+  wantUpdates: boolean('want_updates').notNull(),
+  contact: text('contact').unique(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
 
 // ==========================================
 // 1. ENUMS
@@ -46,6 +60,7 @@ export const eventStatusEnum = pgEnum('event_status', [
   'CLOSED',
   'COMPLETED',
   'CANCELLED',
+  'FULL',
 ]);
 
 export const eventFormatEnum = pgEnum('event_format', [
@@ -209,6 +224,24 @@ export const festDays = pgTable('fest_days', {
   validTo: bigint('valid_to', { mode: 'number' }).notNull(),
   description: text('description'),
 });
+
+// Public programme slots are independent of registration and ticket inventory.
+export const scheduleEntries = pgTable('schedule_entries', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  eventId: uuid('event_id').references(() => events.id, { onDelete: 'set null' }),
+  dayNumber: integer('day_number').notNull().references(() => festDays.dayNumber),
+  title: text('title').notNull(),
+  category: text('category').notNull(),
+  description: text('description').notNull().default(''),
+  venue: text('venue').notNull().default('TBA'),
+  startTime: time('start_time', { precision: 0 }).notNull(),
+  endTime: time('end_time', { precision: 0 }).notNull(),
+  confirmed: boolean('confirmed').notNull().default(false),
+  position: integer('position').notNull().default(1000),
+}, t => [
+  check('schedule_time_order', sql`${t.startTime} < ${t.endTime}`),
+  uniqueIndex('schedule_slot_unique').on(t.dayNumber, t.startTime, t.title),
+]);
 
 // Settings
 export const settings = pgTable('settings', {

@@ -1,6 +1,6 @@
 # Seed Data Mapping and Import Rules
 
-If `techxetra_2026_events.json` is included with the pack, use it as initial event data. It is input data, not a schema authority. The importer must validate and report all mappings, missing fields, and rejected records. It must be safe to rerun and must not create duplicate events.
+If `techxetra_2027_events.json` is included with the pack, use it as initial event data. It is input data, not a schema authority. The importer must validate and report all mappings, missing fields, and rejected records. It must be safe to rerun and must not create duplicate events.
 
 ## Requirements
 - Preserve all valid event records and meaningful source fields; do not silently drop fields such as festival day, event format, rules, organizer, eligibility, prizes, timelines, registration details, or category.

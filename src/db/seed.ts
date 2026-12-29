@@ -13,23 +13,23 @@ export async function seed() {
   const days = [
     {
       dayNumber: 1,
-      date: '2026-11-06',
-      validFrom: Date.parse('2026-11-06T00:00:00Z'),
-      validTo: Date.parse('2026-11-06T23:59:59Z'),
+      date: '2027-11-06',
+      validFrom: Date.parse('2027-11-06T00:00:00Z'),
+      validTo: Date.parse('2027-11-06T23:59:59Z'),
       description: 'Day 1 - Inception & Technical Events',
     },
     {
       dayNumber: 2,
-      date: '2026-11-07',
-      validFrom: Date.parse('2026-11-07T00:00:00Z'),
-      validTo: Date.parse('2026-11-07T23:59:59Z'),
+      date: '2027-11-07',
+      validFrom: Date.parse('2027-11-07T00:00:00Z'),
+      validTo: Date.parse('2027-11-07T23:59:59Z'),
       description: 'Day 2 - Competitions & Workshops',
     },
     {
       dayNumber: 3,
-      date: '2026-11-08',
-      validFrom: Date.parse('2026-11-08T00:00:00Z'),
-      validTo: Date.parse('2026-11-08T23:59:59Z'),
+      date: '2027-11-08',
+      validFrom: Date.parse('2027-11-08T00:00:00Z'),
+      validTo: Date.parse('2027-11-08T23:59:59Z'),
       description: 'Day 3 - Grand Finale & Cultural Night',
     },
   ];
@@ -162,9 +162,9 @@ export async function seed() {
 }
 
 async function seedEvents(now: number): Promise<void> {
-  const jsonPath = path.resolve(process.cwd(), 'techxetra-backend-design/techxetra_2026_events.json');
+  const jsonPath = path.resolve(process.cwd(), 'techxetra-backend-design/techxetra_2027_events.json');
   if (!fs.existsSync(jsonPath)) {
-    console.log('⚠️ techxetra_2026_events.json not found, skipping event seeding.');
+    console.log('⚠️ techxetra_2027_events.json not found, skipping event seeding.');
     return;
   }
 

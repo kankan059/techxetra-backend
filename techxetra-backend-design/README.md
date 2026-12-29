@@ -34,4 +34,4 @@ This is the authoritative, frontend-independent specification for building a new
 - `.env.example`, Dockerfile, docker-compose for local PostgreSQL, README, and deployment instructions.
 - `docs/DECISIONS.md` documenting choices, `docs/IMPLEMENTATION-STATUS.md` mapping every route and requirement to code/tests.
 
-The included `techxetra_2026_events.json` is seed input only. Never include `.dev.vars`, `.wrangler`, credentials, or other secrets in this pack.
+The included `techxetra_2027_events.json` is seed input only. Never include `.dev.vars`, `.wrangler`, credentials, or other secrets in this pack.

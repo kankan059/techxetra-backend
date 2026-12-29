@@ -163,7 +163,7 @@ backend/
 |---|---|
 | [`scripts/bootstrap-admin.sql`](file:///home/ppriyankuu/Projects/TechXetraWebsite/backend/scripts/bootstrap-admin.sql) | SQL script to elevate a specific user email to `SUPER_ADMIN` and `can_review_payments = 1`. |
 | [`scripts/generate-hashes.mjs`](file:///home/ppriyankuu/Projects/TechXetraWebsite/backend/scripts/generate-hashes.mjs) | Generates PBKDF2 password hashes for seeding dummy accounts. |
-| [`scripts/import-events.mjs`](file:///home/ppriyankuu/Projects/TechXetraWebsite/backend/scripts/import-events.mjs) | Ingests `techxetra_2026_events.json` and inserts event records into D1. |
+| [`scripts/import-events.mjs`](file:///home/ppriyankuu/Projects/TechXetraWebsite/backend/scripts/import-events.mjs) | Ingests `techxetra_2027_events.json` and inserts event records into D1. |
 | [`scripts/seed-staff.mjs`](file:///home/ppriyankuu/Projects/TechXetraWebsite/backend/scripts/seed-staff.mjs) | Generates `seed-staff-users.sql` with default credentials for staff roles. |
 
 ---

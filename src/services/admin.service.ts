@@ -1,3 +1,4 @@
+import { syncEventTime } from "./schedule-sync";
 import { eq, ne, and, sql, ilike, or, count, desc, inArray, isNull, sum } from 'drizzle-orm';
 import { db } from '../db';
 import {
@@ -493,7 +494,7 @@ export async function updateEventAdmin(adminUser: UserSelect, eventId: string, i
   if (input.metadata !== undefined) updates.metadata = input.metadata;
   if (input.priceModel) updates.priceModel = input.priceModel;
   if (input.pricePaise !== undefined) updates.pricePaise = input.pricePaise;
-  if (input.studentPricePaise !== undefined) updates.studentPricePaise = input.studentPricePaise;
+  if (input.studentPricePaise !== undefined) updates.studentPricePaise = input.studentPricePaise ?? 0;
   if (input.isTeam !== undefined) updates.isTeam = input.isTeam ? 1 : 0;
   if (input.minTeamSize !== undefined) updates.minTeamSize = input.minTeamSize;
   if (input.maxTeamSize !== undefined) updates.maxTeamSize = input.maxTeamSize;
@@ -512,25 +513,29 @@ export async function updateEventAdmin(adminUser: UserSelect, eventId: string, i
   if (maxRounds !== undefined) updates.maxRounds = maxRounds;
   if (input.registrationOpensAt !== undefined) updates.registrationOpensAt = input.registrationOpensAt;
   if (input.registrationClosesAt !== undefined) updates.registrationClosesAt = input.registrationClosesAt;
-  if (input.startsAt !== undefined) updates.startsAt = input.startsAt;
-  if (input.endsAt !== undefined) updates.endsAt = input.endsAt;
+  if (input.startsAt !== undefined || input.starts_at !== undefined) updates.startsAt = input.startsAt !== undefined ? input.startsAt : input.starts_at;
+  if (input.endsAt !== undefined || input.ends_at !== undefined) updates.endsAt = input.endsAt !== undefined ? input.endsAt : input.ends_at;
 
-  if (input.formSchema || input.form_schema) {
-    updates.formSchema = validateFormSchema(input.formSchema || input.form_schema);
+  if (input.formSchema !== undefined || input.form_schema !== undefined) {
+    const schema = input.formSchema ?? input.form_schema;
+    updates.formSchema = schema == null ? null : validateFormSchema(schema);
   }
 
-  const [updated] = await db.update(events).set(updates).where(eq(events.id, eventId)).returning();
+  return db.transaction(async tx => {
+    const [updated] = await tx.update(events).set(updates).where(eq(events.id, eventId)).returning();
 
-  await db.insert(auditLogs).values({
-    actorId: adminUser.id,
-    action: 'EVENT_UPDATED',
-    targetType: 'EVENT',
-    targetId: eventId,
-    details: { updates },
-    createdAt: Date.now(),
+    await tx.insert(auditLogs).values({
+      actorId: adminUser.id,
+      action: 'EVENT_UPDATED',
+      targetType: 'EVENT',
+      targetId: eventId,
+      details: { updates },
+      createdAt: Date.now(),
+    });
+
+    const scheduleSync = await syncEventTime(tx, event, updated);
+    return { ...updated, scheduleSync };
   });
-
-  return updated;
 }
 
 /**
@@ -563,7 +568,7 @@ export async function safeDeleteEventAdmin(adminUser: UserSelect, eventId: strin
       targetType: 'EVENT',
       targetId: eventId,
       details: {
-        reason: 'Event deleted by Super Admin with active registrations. Soft-cancelled to preserve order history.',
+        reason: 'Event deleted with existing registrations. Soft-cancelled to preserve order history.',
         attendeeCount,
       },
       createdAt: Date.now(),
@@ -577,17 +582,19 @@ export async function safeDeleteEventAdmin(adminUser: UserSelect, eventId: strin
     };
   }
 
-  // Zero attendees: Hard-delete event_staff and event row
-  await db.delete(eventStaff).where(eq(eventStaff.eventId, eventId));
-  await db.delete(events).where(eq(events.id, eventId));
+  // Roll back staff removal if a related record prevents deletion.
+  await db.transaction(async tx => {
+    await tx.delete(eventStaff).where(eq(eventStaff.eventId, eventId));
+    await tx.delete(events).where(eq(events.id, eventId));
 
-  await db.insert(auditLogs).values({
-    actorId: adminUser.id,
-    action: 'EVENT_DELETED',
-    targetType: 'EVENT',
-    targetId: eventId,
-    details: { title: event.title, deletedCleanly: true },
-    createdAt: Date.now(),
+    await tx.insert(auditLogs).values({
+      actorId: adminUser.id,
+      action: 'EVENT_DELETED',
+      targetType: 'EVENT',
+      targetId: eventId,
+      details: { title: event.title, deletedCleanly: true },
+      createdAt: Date.now(),
+    });
   });
 
   return {

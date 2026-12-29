@@ -199,7 +199,7 @@ describe('TASK-13: Testing Suite, Production Docker & PM2 Cluster Deployment', (
     it('verifies 46 events in seed catalog JSON with correct categories and pricing', () => {
       const fs = require('fs');
       const path = require('path');
-      const jsonPath = path.resolve(process.cwd(), 'techxetra-backend-design/techxetra_2026_events.json');
+      const jsonPath = path.resolve(process.cwd(), 'techxetra-backend-design/techxetra_2027_events.json');
 
       expect(fs.existsSync(jsonPath)).toBe(true);
       const data = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));

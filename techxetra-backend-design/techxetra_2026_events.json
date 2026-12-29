@@ -1,9 +1,9 @@
 {
   "festival": {
-    "name": "TechXetra 2026",
+    "name": "TechXetra 2027",
     "edition": "18th National Technical Festival",
     "organizing_body": "Tezpur University, Assam",
-    "dates": "November 6 - November 8, 2026",
+    "dates": "November 6 - November 8, 2027",
     "theme": "Autonomous Frontiers & Sustainable Intelligence"
   },
   "events": [
@@ -346,7 +346,7 @@
       "category": "TECHNICAL",
       "sub_category": "Departmental",
       "tagline": "Pixels, perfected under pressure. DESIGN FAST, BUILD SMART, ADAPT FASTER",
-      "organizer": "TU CODES / TechXetra 2026 Core Committee",
+      "organizer": "TU CODES / TechXetra 2027 Core Committee",
       "venue": "Computer Lab 1",
       "fest_day": 2,
       "description": "A high-intensity web engineering sprint. Recreate a pixel-perfect modern responsive UI mockup under pressure, featuring an unannounced mid-challenge twist requirement.",
@@ -797,7 +797,7 @@
       "sub_category": "Recreational",
       "venue": "University Main Gate to Sports Complex",
       "fest_day": 1,
-      "description": "5-Kilometre morning fitness run flagging off TechXetra 2026. Promoting student wellness and green sustainability across campus.",
+      "description": "5-Kilometre morning fitness run flagging off TechXetra 2027. Promoting student wellness and green sustainability across campus.",
       "is_team_event": false,
       "min_team_size": 1,
       "max_team_size": 1,
@@ -934,7 +934,7 @@
       },
       "rules": [
         "Reel duration: 30 to 60 seconds (9:16 vertical aspect ratio).",
-        "All clips must be shot live during TechXetra 2026 on campus.",
+        "All clips must be shot live during TechXetra 2027 on campus.",
         "Final submission deadline: Day 3 at 3:00 PM."
       ],
       "prizes": {

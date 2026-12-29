@@ -1,0 +1,372 @@
+[
+  {
+    "dayNumber": 1,
+    "title": "NORTHRUN",
+    "category": "Recreational",
+    "description": "A long-distance run to kick off TechXetra 2027.",
+    "venue": "TBA",
+    "startTime": "06:30",
+    "endTime": "08:00",
+    "position": 0
+  },
+  {
+    "dayNumber": 1,
+    "title": "Inaugural Ceremony",
+    "category": "Ceremony",
+    "description": "The opening ceremony of TechXetra 2027.",
+    "venue": "TBA",
+    "startTime": "08:30",
+    "endTime": "09:30",
+    "position": 1
+  },
+  {
+    "dayNumber": 1,
+    "title": "Army Exhibition",
+    "category": "Exhibition",
+    "description": "An exhibition by the Indian Army.",
+    "venue": "TBA",
+    "startTime": "09:30",
+    "endTime": "12:30",
+    "position": 2
+  },
+  {
+    "dayNumber": 1,
+    "title": "Algo Maze",
+    "category": "Technical",
+    "description": "A robotics challenge focused on algorithmic maze solving.",
+    "venue": "TBA",
+    "startTime": "09:30",
+    "endTime": "11:00",
+    "position": 3
+  },
+  {
+    "dayNumber": 1,
+    "title": "Robo Drift",
+    "category": "Technical",
+    "description": "A high-speed robotics challenge where engineering meets racing.",
+    "venue": "TBA",
+    "startTime": "10:00",
+    "endTime": "11:30",
+    "position": 4
+  },
+  {
+    "dayNumber": 1,
+    "title": "Robo Soccer",
+    "category": "Technical",
+    "description": "A robotic soccer competition.",
+    "venue": "TBA",
+    "startTime": "10:30",
+    "endTime": "12:30",
+    "position": 5
+  },
+  {
+    "dayNumber": 1,
+    "title": "Frontend Frenzy",
+    "category": "Technical",
+    "description": "A frontend development competition testing design and implementation skills.",
+    "venue": "TBA",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "position": 6
+  },
+  {
+    "dayNumber": 1,
+    "title": "TechXibition (School Level 5–8)",
+    "category": "Exhibition",
+    "description": "A technology exhibition for school students of classes 5–8.",
+    "venue": "TBA",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "position": 7
+  },
+  {
+    "dayNumber": 1,
+    "title": "HackXetra",
+    "category": "Hackathon",
+    "description": "A hackathon where teams build solutions to real-world challenges.",
+    "venue": "TBA",
+    "startTime": "13:30",
+    "endTime": "18:00",
+    "position": 8
+  },
+  {
+    "dayNumber": 1,
+    "title": "Kinematic Model",
+    "category": "Technical",
+    "description": "Design, build and demonstrate a working mechanism.",
+    "venue": "TBA",
+    "startTime": "14:00",
+    "endTime": "15:30",
+    "position": 9
+  },
+  {
+    "dayNumber": 1,
+    "title": "Ideathon",
+    "category": "Technical",
+    "description": "Develop and pitch innovative, scalable ideas.",
+    "venue": "TBA",
+    "startTime": "14:30",
+    "endTime": "16:30",
+    "position": 10
+  },
+  {
+    "dayNumber": 1,
+    "title": "UP:CYCLE",
+    "category": "Technical",
+    "description": "A waste-management pitch focused on turning waste into sustainable ideas.",
+    "venue": "TBA",
+    "startTime": "15:30",
+    "endTime": "17:00",
+    "position": 11
+  },
+  {
+    "dayNumber": 1,
+    "title": "MOB SHOWDOWN",
+    "category": "Competition",
+    "description": "A featured competition on Day 1.",
+    "venue": "TBA",
+    "startTime": "17:00",
+    "endTime": "18:00",
+    "position": 12
+  },
+  {
+    "dayNumber": 2,
+    "title": "Algo Maze",
+    "category": "Technical",
+    "description": "A robotics challenge focused on algorithmic maze solving.",
+    "venue": "TBA",
+    "startTime": "09:00",
+    "endTime": "10:30",
+    "position": 0
+  },
+  {
+    "dayNumber": 2,
+    "title": "Robo Drift",
+    "category": "Technical",
+    "description": "A high-speed robotics challenge where engineering meets racing.",
+    "venue": "TBA",
+    "startTime": "09:00",
+    "endTime": "11:00",
+    "position": 1
+  },
+  {
+    "dayNumber": 2,
+    "title": "Robo Soccer",
+    "category": "Technical",
+    "description": "A robotic soccer competition.",
+    "venue": "TBA",
+    "startTime": "09:30",
+    "endTime": "11:30",
+    "position": 2
+  },
+  {
+    "dayNumber": 2,
+    "title": "TechXibition (School Level 9–12)",
+    "category": "Exhibition",
+    "description": "A technology exhibition for school students of classes 9–12.",
+    "venue": "TBA",
+    "startTime": "09:30",
+    "endTime": "12:30",
+    "position": 3
+  },
+  {
+    "dayNumber": 2,
+    "title": "Full Union",
+    "category": "Quiz",
+    "description": "The U25 India–Northeast inter-institutional quiz.",
+    "venue": "TBA",
+    "startTime": "10:00",
+    "endTime": "11:30",
+    "position": 4
+  },
+  {
+    "dayNumber": 2,
+    "title": "SYNTAX (Junior Level)",
+    "category": "Interactive",
+    "description": "The junior-grade mega debate competition.",
+    "venue": "TBA",
+    "startTime": "10:00",
+    "endTime": "12:00",
+    "position": 5
+  },
+  {
+    "dayNumber": 2,
+    "title": "Treasure Hunt",
+    "category": "Interactive",
+    "description": "A campus-wide quest involving clues, puzzles and teamwork.",
+    "venue": "TBA",
+    "startTime": "10:30",
+    "endTime": "12:30",
+    "position": 6
+  },
+  {
+    "dayNumber": 2,
+    "title": "GrandmasteriX",
+    "category": "Recreational",
+    "description": "A chess competition testing strategy and precision.",
+    "venue": "TBA",
+    "startTime": "10:30",
+    "endTime": "13:00",
+    "position": 7
+  },
+  {
+    "dayNumber": 2,
+    "title": "Mystery Event",
+    "category": "Exhibition",
+    "description": "Car exhibition.",
+    "venue": "TBA",
+    "startTime": "11:00",
+    "endTime": "13:00",
+    "position": 8
+  },
+  {
+    "dayNumber": 2,
+    "title": "Invited Talks",
+    "category": "Talk",
+    "description": "Talks by invited speakers.",
+    "venue": "TBA",
+    "startTime": "11:30",
+    "endTime": "12:30",
+    "position": 9
+  },
+  {
+    "dayNumber": 2,
+    "title": "Full House",
+    "category": "Quiz",
+    "description": "The U25 SPENT quiz covering sports and entertainment.",
+    "venue": "TBA",
+    "startTime": "13:30",
+    "endTime": "15:00",
+    "position": 10
+  },
+  {
+    "dayNumber": 2,
+    "title": "SYNTAX (Senior Level)",
+    "category": "Interactive",
+    "description": "The senior-grade mega debate competition.",
+    "venue": "TBA",
+    "startTime": "13:30",
+    "endTime": "15:30",
+    "position": 11
+  },
+  {
+    "dayNumber": 2,
+    "title": "Cubernetics",
+    "category": "Recreational",
+    "description": "A Rubik's Cube solving competition.",
+    "venue": "TBA",
+    "startTime": "14:00",
+    "endTime": "15:30",
+    "position": 12
+  },
+  {
+    "dayNumber": 2,
+    "title": "TechXibition (UG Level)",
+    "category": "Exhibition",
+    "description": "A technology exhibition for undergraduate students.",
+    "venue": "TBA",
+    "startTime": "14:00",
+    "endTime": "17:00",
+    "position": 13
+  },
+  {
+    "dayNumber": 2,
+    "title": "Circuitrix",
+    "category": "Technical",
+    "description": "A circuit-building competition.",
+    "venue": "TBA",
+    "startTime": "14:30",
+    "endTime": "16:30",
+    "position": 14
+  },
+  {
+    "dayNumber": 2,
+    "title": "Constrolix",
+    "category": "Technical",
+    "description": "A bridge construction and engineering challenge.",
+    "venue": "TBA",
+    "startTime": "15:00",
+    "endTime": "17:00",
+    "position": 15
+  },
+  {
+    "dayNumber": 2,
+    "title": "Metanoia",
+    "category": "Cultural",
+    "description": "A battle of bands featuring rock and metal performances.",
+    "venue": "TBA",
+    "startTime": "16:00",
+    "endTime": "18:00",
+    "position": 16
+  },
+  {
+    "dayNumber": 2,
+    "title": "Trinket Tales",
+    "category": "Recreational",
+    "description": "A hands-on ceramic trinket painting experience by Museo.",
+    "venue": "TBA",
+    "startTime": "16:00",
+    "endTime": "17:30",
+    "position": 17
+  },
+  {
+    "dayNumber": 3,
+    "title": "Scholar's Orbit",
+    "category": "Technical",
+    "description": "A research-based poster presentation.",
+    "venue": "TBA",
+    "startTime": "13:30",
+    "endTime": "15:30",
+    "position": 0
+  },
+  {
+    "dayNumber": 3,
+    "title": "Full Volume",
+    "category": "Quiz",
+    "description": "The U25 inter-institutional general quiz.",
+    "venue": "TBA",
+    "startTime": "13:30",
+    "endTime": "15:00",
+    "position": 1
+  },
+  {
+    "dayNumber": 3,
+    "title": "Full Stack",
+    "category": "Quiz",
+    "description": "The U25 science, business and technology quiz.",
+    "venue": "TBA",
+    "startTime": "15:15",
+    "endTime": "16:45",
+    "position": 2
+  },
+  {
+    "dayNumber": 3,
+    "title": "CAD Clash",
+    "category": "Technical",
+    "description": "An AutoCAD design competition.",
+    "venue": "TBA",
+    "startTime": "15:30",
+    "endTime": "17:30",
+    "position": 3
+  },
+  {
+    "dayNumber": 3,
+    "title": "Tic(k) on Board",
+    "category": "Technical",
+    "description": "A board-game redesign challenge.",
+    "venue": "TBA",
+    "startTime": "16:00",
+    "endTime": "17:30",
+    "position": 4
+  },
+  {
+    "dayNumber": 3,
+    "title": "Trinket Tales",
+    "category": "Recreational",
+    "description": "A hands-on ceramic trinket painting experience by Museo.",
+    "venue": "TBA",
+    "startTime": "16:30",
+    "endTime": "18:00",
+    "position": 5
+  }
+]

@@ -11,6 +11,8 @@ import { healthRouter } from './routes/health';
 import { authRouter } from './routes/auth';
 import { meRouter } from './routes/me';
 import { catalogRouter } from './routes/catalog';
+import { interestRouter } from './routes/interest';
+import { scheduleRouter } from './routes/schedule';
 import { eventsRouter } from './routes/events';
 import { leaderboardsRouter } from './routes/leaderboards';
 import { teamsRouter } from './routes/teams';
@@ -86,6 +88,8 @@ app.use('/api/v1', healthRouter);
 // Mount Domain Routers under both /api/v1 and root prefixes
 const domainRouters = [
   catalogRouter,
+  interestRouter,
+  scheduleRouter,
   eventsRouter,
   leaderboardsRouter,
   authRouter,

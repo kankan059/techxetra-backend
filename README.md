@@ -84,7 +84,7 @@ characters long.
 The seed script also looks for the event catalog file at:
 
 ``` text
-techxetra-backend-design/techxetra_2026_events.json
+techxetra-backend-design/techxetra_2027_events.json
 ```
 
 If that file is missing, event data will be skipped. Check the seed

@@ -1,6 +1,6 @@
 import { Router, Request, Response, NextFunction } from 'express';
 import { z } from 'zod';
-import { requireAuth, requireSuperAdminOnly } from '../middleware/auth';
+import { requireAuth, requireRole, requireSuperAdminOnly } from '../middleware/auth';
 import { validate } from '../middleware/validate';
 import { sendSuccess } from '../common/response';
 import {
@@ -15,6 +15,7 @@ import { eventStaff, users } from '../db/schema';
 import { eq, and, sql } from 'drizzle-orm';
 
 export const adminEventsRouter = Router();
+const requireEventEditor = requireRole(['SUPER_ADMIN', 'EVENT_LEAD', 'LEAD']);
 
 const assignStaffSchema = z
   .object({
@@ -28,7 +29,7 @@ const assignStaffSchema = z
 adminEventsRouter.post(
   '/admin/events',
   requireAuth,
-  requireSuperAdminOnly,
+  requireEventEditor,
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const newEvent = await createEventAdmin(req.user!, req.body);
@@ -43,7 +44,7 @@ adminEventsRouter.post(
 adminEventsRouter.patch(
   '/admin/events/:id',
   requireAuth,
-  requireSuperAdminOnly,
+  requireEventEditor,
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = req.params.id as string;
@@ -59,7 +60,7 @@ adminEventsRouter.patch(
 adminEventsRouter.delete(
   '/admin/events/:id',
   requireAuth,
-  requireSuperAdminOnly,
+  requireEventEditor,
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = req.params.id as string;
@@ -75,7 +76,7 @@ adminEventsRouter.delete(
 adminEventsRouter.post(
   '/admin/events/:id/publish',
   requireAuth,
-  requireSuperAdminOnly,
+  requireEventEditor,
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = req.params.id as string;
@@ -91,7 +92,7 @@ adminEventsRouter.post(
 adminEventsRouter.post(
   '/admin/events/:id/cancel',
   requireAuth,
-  requireSuperAdminOnly,
+  requireEventEditor,
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = req.params.id as string;

@@ -16,10 +16,11 @@ import { AppError } from '../common/errors';
 import { validateFormSchema } from './form.service';
 import type { UserSelect } from '../types/express';
 
-/**
- * Ensures caller is actively assigned to the given event (or is Super Admin).
- * Returns { event, assignment, isSuperAdmin, isLead }
- */
+function hasFestivalEventAccess(user: UserSelect) {
+  return user.role === 'SUPER_ADMIN' || user.role === 'LEAD' || user.role === 'EVENT_LEAD';
+}
+
+// Event management is global for leads. Volunteer access still requires an active assignment.
 export async function verifyEventStaffAccess(staffUser: UserSelect, eventId: string) {
   const [event] = await db.select().from(events).where(eq(events.id, eventId)).limit(1);
   if (!event) {
@@ -28,8 +29,8 @@ export async function verifyEventStaffAccess(staffUser: UserSelect, eventId: str
 
   const isSuperAdmin = staffUser.role === 'SUPER_ADMIN';
 
-  if (isSuperAdmin) {
-    return { event, assignment: null, isSuperAdmin: true, isLead: true };
+  if (hasFestivalEventAccess(staffUser)) {
+    return { event, assignment: null, isSuperAdmin, isLead: true };
   }
 
   const [assignment] = await db
@@ -57,13 +58,13 @@ export async function verifyEventStaffAccess(staffUser: UserSelect, eventId: str
 }
 
 /**
- * Lists all events assigned to the staff user (or all events for Super Admin).
+ * Include drafts and unpublished events for festival-wide event managers.
  */
 export async function getAssignedEvents(staffUser: UserSelect) {
-  const isSuperAdmin = staffUser.role === 'SUPER_ADMIN';
+  const canManage = hasFestivalEventAccess(staffUser);
 
   let eventList;
-  if (isSuperAdmin) {
+  if (canManage) {
     eventList = await db.select().from(events).orderBy(desc(events.createdAt));
   } else {
     const assignedRows = await db
@@ -82,21 +83,25 @@ export async function getAssignedEvents(staffUser: UserSelect) {
     }));
   }
 
-  // Attach live metrics to each assigned event
-  const enriched = [];
-  for (const ev of eventList) {
-    const [stats] = await db
-      .select({
-        confirmedCount: sql<number>`count(*) filter (where ${registrations.status} = 'CONFIRMED')`,
-        reservedCount: sql<number>`count(*) filter (where ${registrations.status} = 'RESERVED')`,
-      })
-      .from(registrations)
-      .where(eq(registrations.eventId, ev.id));
+  if (!eventList.length) return [];
+  const totals = await db.select({
+    eventId: registrations.eventId,
+    confirmedCount: sql<number>`count(*) filter (where ${registrations.status} = 'CONFIRMED')`,
+    reservedCount: sql<number>`count(*) filter (where ${registrations.status} = 'RESERVED')`,
+  }).from(registrations)
+    .where(inArray(registrations.eventId, eventList.map(event => event.id)))
+    .groupBy(registrations.eventId);
+  const byEvent = new Map(totals.map(row => [row.eventId, row]));
 
+  return eventList.map(ev => {
+    const stats = byEvent.get(ev.id);
     const capacity = ev.capacity;
     const seatsRemaining = capacity !== null ? Math.max(0, capacity - ev.seatsTaken) : null;
 
-    enriched.push({
+    return {
+      ...(canManage ? ev : {}),
+      role: canManage ? staffUser.role : 'VOLUNTEER',
+      day_of_event: ev.festDay,
       id: ev.id,
       slug: ev.slug,
       title: ev.title,
@@ -107,13 +112,13 @@ export async function getAssignedEvents(staffUser: UserSelect) {
       capacity,
       seatsTaken: ev.seatsTaken,
       seatsRemaining,
+      seats_remaining: seatsRemaining,
+      confirmed_registrations_count: Number(stats?.confirmedCount || 0),
       confirmedCount: Number(stats?.confirmedCount || 0),
       reservedCount: Number(stats?.reservedCount || 0),
       scoringStatus: ev.scoringStatus,
-    });
-  }
-
-  return enriched;
+    };
+  });
 }
 
 /**

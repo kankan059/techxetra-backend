@@ -1,4 +1,4 @@
-import { eq, and, sql, desc, gt } from 'drizzle-orm';
+import { eq, and, sql, desc } from 'drizzle-orm';
 import { db } from '../db';
 import {
   tickets,
@@ -81,6 +81,18 @@ export async function getTicketById(ticketId: string, requestingUser: UserSelect
 
   return {
     ...ticket,
+    ...(isSuperAdmin && {
+      ticket_type: ticket.itemType,
+      event_checked_in_at: ticket.eventCheckedInAt,
+      qr_version: ticket.qrVersion,
+      check_in_logs: await db.select({
+        id: checkInLogs.id, context: checkInLogs.context,
+        staff_name: users.name, admitted_at: checkInLogs.createdAt,
+        verdict: sql<string>`case when ${checkInLogs.notes} like 'CHECK-IN UNDONE BY ADMIN%'
+          then 'UNDONE' else ${checkInLogs.verdict} end`,
+      }).from(checkInLogs).innerJoin(users, eq(users.id, checkInLogs.scannedBy))
+        .where(eq(checkInLogs.ticketId, ticket.id)).orderBy(desc(checkInLogs.createdAt)),
+    }),
     qrToken: signTicketQr(ticket.id, ticket.qrVersion),
     event,
     beneficiary,
@@ -158,15 +170,16 @@ export async function verifyStaffScanPermission(
 /**
  * Pre-scan inspection: validates QR token without consuming the ticket.
  */
-export async function preScanLookup(staffUser: UserSelect, input: ScanContextInput) {
+// Gate passes issued before single-use enforcement may already have an admission.
+function gateAdmission(ticketId: string) {
+  return and(eq(checkInLogs.ticketId, ticketId), eq(checkInLogs.context, 'GATE'),
+    eq(checkInLogs.verdict, 'ADMITTED'));
+}
+
+export async function preScanLookup(staffUser: UserSelect,
+  input: Omit<ScanContextInput, 'context'> & { context?: 'GATE' | 'EVENT' | 'AUTO' }) {
   const token = input.qrToken || input.qr_token || input.qrPayload || input.qr_payload;
   if (!token) throw AppError.badRequest('qrToken is required');
-
-  const context = input.context || 'EVENT';
-  const eventId = input.eventId || input.event_id;
-
-  // 1. Verify staff scanning authorization
-  await verifyStaffScanPermission(staffUser, context, eventId);
 
   // 2. Cryptographic signature check
   const verification = verifyTicketQr(token);
@@ -180,7 +193,14 @@ export async function preScanLookup(staffUser: UserSelect, input: ScanContextInp
     throw AppError.notFound('Ticket not found in database', 'TICKET_NOT_FOUND');
   }
 
-  if (ticket.status === 'REVOKED' || ticket.status === 'CANCELLED' || ticket.status === 'VOID') {
+  const auto = input.context === 'AUTO';
+  const context = input.context === 'AUTO'
+    ? (ticket.itemType === 'GATE_PASS' ? 'GATE' : 'EVENT')
+    : input.context || 'EVENT';
+  const eventId = input.eventId || input.event_id || (auto ? ticket.eventId ?? undefined : undefined);
+  await verifyStaffScanPermission(staffUser, context, eventId);
+
+  if (ticket.status !== 'ACTIVE' && ticket.status !== 'USED') {
     return {
       canAdmit: false,
       outcome: 'REVOKED',
@@ -195,25 +215,6 @@ export async function preScanLookup(staffUser: UserSelect, input: ScanContextInp
       outcome: 'INVALID',
       reason: 'QR code version expired. A newer QR code has been generated for this ticket.',
       ticketStatus: ticket.status,
-    };
-  }
-
-  // 4. Time validity
-  const now = Date.now();
-  if (ticket.validFrom && now < ticket.validFrom) {
-    return {
-      canAdmit: false,
-      outcome: 'NOT_YET_VALID',
-      reason: 'Ticket validity window has not started yet',
-      validFrom: ticket.validFrom,
-    };
-  }
-  if (ticket.validTo && now > ticket.validTo) {
-    return {
-      canAdmit: false,
-      outcome: 'INVALID',
-      reason: 'Ticket validity window has expired',
-      validTo: ticket.validTo,
     };
   }
 
@@ -236,14 +237,6 @@ export async function preScanLookup(staffUser: UserSelect, input: ScanContextInp
       };
     }
 
-    if (ticket.eventCheckedInAt !== null) {
-      return {
-        canAdmit: false,
-        outcome: 'ALREADY_USED',
-        reason: 'Attendee has already been checked into this event',
-        checkedInAt: ticket.eventCheckedInAt,
-      };
-    }
   } else if (context === 'GATE') {
     // Event pass cannot be scanned as a gate pass
     if (ticket.itemType !== 'GATE_PASS') {
@@ -255,27 +248,31 @@ export async function preScanLookup(staffUser: UserSelect, input: ScanContextInp
     }
   }
 
-  // 6. Anti-passback warning for gate entry
-  const warnings: string[] = [];
-  if (context === 'GATE') {
-    const fifteenMinsAgo = now - 15 * 60 * 1000;
-    const [recentGateScan] = await db
-      .select()
-      .from(checkInLogs)
-      .where(
-        and(
-          eq(checkInLogs.ticketId, ticket.id),
-          eq(checkInLogs.context, 'GATE'),
-          eq(checkInLogs.verdict, 'ADMITTED'),
-          gt(checkInLogs.createdAt, fifteenMinsAgo)
-        )
-      )
-      .limit(1);
-
-    if (recentGateScan) {
-      warnings.push('Pass was scanned at the gate within the last 15 minutes. Check for badge pass-back.');
-    }
+  const [gate] = context === 'GATE' ? await db.select({ at: checkInLogs.createdAt })
+    .from(checkInLogs).where(gateAdmission(ticket.id)).orderBy(desc(checkInLogs.createdAt)).limit(1) : [];
+  const checkedInAt = context === 'GATE' ? gate?.at ?? null : ticket.eventCheckedInAt;
+  const used = checkedInAt != null || ticket.status === 'USED';
+  // 4. Time validity
+  const now = Date.now();
+  if (!used && ticket.validFrom && now < ticket.validFrom) {
+    return {
+      canAdmit: false,
+      outcome: 'NOT_YET_VALID',
+      reason: 'Ticket validity window has not started yet',
+      validFrom: ticket.validFrom,
+    };
   }
+  if (!used && ticket.validTo && now > ticket.validTo) {
+    return {
+      canAdmit: false,
+      outcome: 'INVALID',
+      reason: 'Ticket validity window has expired',
+      validTo: ticket.validTo,
+    };
+  }
+
+  const [event] = ticket.eventId ? await db.select({ title: events.title }).from(events)
+    .where(eq(events.id, ticket.eventId)).limit(1) : [];
 
   // 7. Attendee details (Privacy-tiered)
   const [attendee] = await db.select().from(users).where(eq(users.id, ticket.beneficiaryId)).limit(1);
@@ -294,14 +291,19 @@ export async function preScanLookup(staffUser: UserSelect, input: ScanContextInp
       };
 
   return {
-    canAdmit: true,
-    outcome: 'ACCEPTED',
+    canAdmit: !used,
+    outcome: used ? 'ALREADY_USED' : 'ACCEPTED',
+    reason: used ? 'Already verified' : null,
+    checkedInAt,
+    context,
+    eventId: ticket.eventId,
+    eventTitle: event?.title,
     ticketId: ticket.id,
     ticketPublicId: ticket.publicId,
     ticketTier: ticket.tier,
     requiresIdCheck: ticket.tier === 'STUDENT',
     attendee: attendeeDto,
-    warnings,
+    warnings: [],
   };
 }
 
@@ -338,7 +340,7 @@ export async function executeAdmission(staffUser: UserSelect, input: ScanContext
 
     if (!ticket) throw AppError.notFound('Ticket not found', 'TICKET_NOT_FOUND');
 
-    if (ticket.status === 'REVOKED' || ticket.status === 'CANCELLED' || ticket.status === 'VOID') {
+    if (ticket.status !== 'ACTIVE' && ticket.status !== 'USED') {
       await tx.insert(checkInLogs).values({
         ticketId: ticket.id,
         scannedBy: staffUser.id,
@@ -440,7 +442,7 @@ export async function executeAdmission(staffUser: UserSelect, input: ScanContext
       }
 
       // Check single-use event check-in
-      if (ticket.eventCheckedInAt !== null) {
+      if (ticket.eventCheckedInAt !== null || ticket.status === 'USED') {
         await tx.insert(checkInLogs).values({
           ticketId: ticket.id,
           scannedBy: staffUser.id,
@@ -479,6 +481,13 @@ export async function executeAdmission(staffUser: UserSelect, input: ScanContext
         });
         throw AppError.badRequest('Ticket is not a valid Gate Pass', 'INVALID_TICKET_TYPE');
       }
+      // The ticket row remains locked until the admission log is committed.
+      const [prior] = await tx.select({ id: checkInLogs.id }).from(checkInLogs)
+        .where(gateAdmission(ticket.id)).limit(1);
+      if (prior || ticket.status === 'USED') {
+        throw AppError.conflict('Already verified', 'TICKET_ALREADY_USED');
+      }
+      await tx.update(tickets).set({ status: 'USED', updatedAt: now }).where(eq(tickets.id, ticket.id));
     }
 
     // Insert admission log
@@ -552,37 +561,26 @@ export async function undoCheckIn(ticketId: string, adminUser: UserSelect, reaso
     throw AppError.badRequest('A valid audit reason of at least 5 characters is required to undo a check-in');
   }
 
-  const [ticket] = await db.select().from(tickets).where(eq(tickets.id, ticketId)).limit(1);
-  if (!ticket) throw AppError.notFound(`Ticket '${ticketId}' not found`);
+  return db.transaction(async tx => {
+    const [ticket] = await tx.select().from(tickets).where(eq(tickets.id, ticketId)).for('update');
+    if (!ticket) throw AppError.notFound(`Ticket '${ticketId}' not found`);
+    if (!ticket.eventCheckedInAt || !ticket.eventId || ticket.status !== 'USED' || ticket.revokedAt) {
+      throw AppError.badRequest('Only a checked-in event ticket can be reset');
+    }
 
-  if (!ticket.eventCheckedInAt) {
-    throw AppError.badRequest('Ticket has not been checked in');
-  }
-
-  const [updated] = await db
-    .update(tickets)
-    .set({
-      eventCheckedInAt: null,
-      status: 'ACTIVE',
-      updatedAt: Date.now(),
-    })
-    .where(eq(tickets.id, ticketId))
-    .returning();
-
-  // Log reversal in checkInLogs
-  await db.insert(checkInLogs).values({
-    ticketId: ticket.id,
-    scannedBy: adminUser.id,
-    context: 'EVENT',
-    eventId: ticket.eventId,
-    verdict: 'DENIED',
-    outcome: 'REVOKED',
-    notes: `CHECK-IN UNDONE BY ADMIN (${adminUser.name}): ${reason}`,
-    createdAt: Date.now(),
+    // Retain the original scan, but release the unique ADMITTED slot for re-entry.
+    await tx.update(checkInLogs).set({ verdict: 'REVERSED' }).where(and(
+      eq(checkInLogs.ticketId, ticket.id), eq(checkInLogs.eventId, ticket.eventId),
+      eq(checkInLogs.context, 'EVENT'), eq(checkInLogs.verdict, 'ADMITTED'),
+    ));
+    const now = Date.now();
+    await tx.insert(checkInLogs).values({
+      ticketId, scannedBy: adminUser.id, context: 'EVENT', eventId: ticket.eventId,
+      verdict: 'UNDONE', outcome: 'REVOKED', notes: reason.trim(), createdAt: now,
+    });
+    const [updated] = await tx.update(tickets)
+      .set({ eventCheckedInAt: null, status: 'ACTIVE', updatedAt: now })
+      .where(eq(tickets.id, ticketId)).returning();
+    return { message: 'Check-in undone successfully. Ticket returned to ACTIVE status.', ticket: updated };
   });
-
-  return {
-    message: 'Check-in undone successfully. Ticket returned to ACTIVE status.',
-    ticket: updated,
-  };
 }

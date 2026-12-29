@@ -1,4 +1,8 @@
 import { Router, Request, Response, NextFunction } from 'express';
+import { Workbook } from 'exceljs';
+import { desc } from 'drizzle-orm';
+import { db } from '../db';
+import { festivalInterest } from '../db/schema';
 import { requireAuth, requireSuperAdminOnly } from '../middleware/auth';
 import { sendSuccess, sendPaginated } from '../common/response';
 import {
@@ -9,6 +13,39 @@ import {
 } from '../services/admin.service';
 
 export const adminReportsRouter = Router();
+
+adminReportsRouter.get(
+  '/admin/reports/interest.xlsx',
+  requireAuth,
+  requireSuperAdminOnly,
+  async (_req, res) => {
+    const entries = await db.select().from(festivalInterest).orderBy(desc(festivalInterest.createdAt));
+    const book = new Workbook();
+    const sheet = book.addWorksheet('Count Me In', { views: [{ state: 'frozen', ySplit: 1 }] });
+    sheet.columns = [
+      { header: 'Submitted (IST)', width: 24 },
+      { header: 'College / Institution', width: 48 },
+      { header: 'Name', width: 28 },
+      { header: 'District', width: 24 },
+      { header: 'Wants updates', width: 18 },
+      { header: 'Email or phone', width: 36 },
+    ];
+    sheet.getRow(1).font = { bold: true };
+    sheet.autoFilter = 'A1:F1';
+    const time = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'medium', hour12: false,
+    });
+    for (const entry of entries) {
+      sheet.addRow([
+        time.format(entry.createdAt), entry.college, entry.name, entry.district,
+        entry.wantUpdates ? 'Yes' : 'No', entry.wantUpdates ? entry.contact : null,
+      ]);
+    }
+    const file = await book.xlsx.writeBuffer();
+    res.set('Cache-Control', 'private, no-store');
+    res.attachment('count-me-in.xlsx').send(Buffer.from(file));
+  }
+);
 
 // 1. GET /admin/reports/summary
 adminReportsRouter.get(
